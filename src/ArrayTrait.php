@@ -163,7 +163,9 @@ trait ArrayTrait {
     foreach ($array as $key => $value) {
       $new_array[$key] = $value;
       if ((string) $key === (string) $after_key) {
-        if (is_numeric($new_key)) {
+
+        // Don't allow overriding existing values here.
+        if (isset($array[$new_key])) {
           $new_key = '_' . $new_key;
         }
         $new_array[$new_key] = $new_value;
