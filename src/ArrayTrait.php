@@ -142,4 +142,39 @@ trait ArrayTrait {
     return $res;
   }
 
+  /**
+   * Inserts a new item into an associative array after a specified key.
+   *
+   * @param array $array
+   *   The original associative array.
+   * @param string $after_key
+   *   The key after which the new item should be inserted.
+   * @param string $new_key
+   *   The key for the new item.
+   * @param mixed $new_value
+   *   The value for the new item.
+   *
+   * @return bool
+   *   True if item was inserted.
+   */
+  public function arrayInsertAfterKey(array &$array, string $after_key, string $new_key, $new_value): bool {
+    $new_array = [];
+    $is_inserted = FALSE;
+    foreach ($array as $key => $value) {
+      $new_array[$key] = $value;
+      if ((string) $key === (string) $after_key) {
+        if (is_numeric($new_key)) {
+          $new_key = '_' . $new_key;
+        }
+        $new_array[$new_key] = $new_value;
+        $is_inserted = TRUE;
+      }
+    }
+    if ($is_inserted) {
+      $array = $new_array;
+    }
+
+    return $is_inserted;
+  }
+
 }
