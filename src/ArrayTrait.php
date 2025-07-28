@@ -21,7 +21,7 @@ trait ArrayTrait {
    * @return bool|mixed
    *   Result if any.
    */
-  protected function arrayMap($paths, array $data) {
+  public function arrayMap($paths, array $data) {
     $paths = (array) $paths;
     foreach ($paths as $path) {
       $keys = explode('.', $path);
