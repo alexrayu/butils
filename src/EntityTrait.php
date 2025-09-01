@@ -441,13 +441,15 @@ trait EntityTrait {
    *   Name of the field.
    * @param string $vid
    *   Vocabulary id.
-   * @param string|array $value
+   * @param string|array|null $value
    *   Value to map.
+   * @param string $langcode
+   *   Langcode to use for new terms. Defaults to zxx.
    *
    * @return bool
    *   Operation result.
    */
-  public function mapTerm(EntityInterface $entity, $field_name, $vid, $value) {
+  public function mapTerm(EntityInterface $entity, $field_name, $vid, $value = NULL, $langcode = NULL) {
     if (!$entity->hasField($field_name)) {
       return FALSE;
     }
@@ -457,10 +459,10 @@ trait EntityTrait {
     if (!empty($value)) {
       foreach ($value as $sub_value) {
         if (is_array($sub_value)) {
-          $tids[] = $this->toHierarchicalTerms($sub_value, $vid);
+          $tids[] = $this->toHierarchicalTerms($sub_value, $vid, $langcode);
         }
         else {
-          $tids[] = $this->toTerm($sub_value, $vid);
+          $tids[] = $this->toTerm($sub_value, $vid, $langcode);
         }
       }
       if (!empty($tids)) {
