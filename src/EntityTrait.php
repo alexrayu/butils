@@ -453,6 +453,7 @@ trait EntityTrait {
     if (!$entity->hasField($field_name)) {
       return FALSE;
     }
+    $langcode = $langcode ?? 'zxx';
     $value = (array) $value;
     $tids = [];
 
