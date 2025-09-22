@@ -515,4 +515,39 @@ trait EntityTrait {
     return TRUE;
   }
 
+  /**
+   * Maps key-value field data.
+   *
+   * @param \Drupal\Core\Entity\EntityInterface $entity
+   *   Entity to map to.
+   * @param string $field_name
+   *   Field id.
+   * @param array $keys
+   *   Keys.
+   * @param array $values
+   *   Values.
+   *
+   * @return bool
+   *   Operation result.
+   */
+  public function mapKeyValues(EntityInterface $entity, $field_name, $keys, $values) {
+    if (!empty($keys) && !empty($values)) {
+      $field_value = [];
+      foreach ($keys as $i => $key) {
+        if (!empty($key)) {
+          $field_value[$i] = [
+            'key' => $key,
+            'value' => $values[$i] ?? NULL,
+          ];
+        }
+      }
+      $entity->set($field_name, $field_value);
+    }
+    else {
+      $this->emptyField($entity, $field_name, FALSE);
+    }
+
+    return TRUE;
+  }
+
 }
