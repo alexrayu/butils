@@ -2,6 +2,8 @@
 
 namespace Drupal\butils;
 
+use Drupal\Core\Entity\SynchronizableInterface;
+
 /**
  * Trait JsonApiTrait.
  *
@@ -117,6 +119,9 @@ trait JsonApiTrait {
     }
     $entity->set($field_name, json_encode($meta));
     if ($save) {
+      if ($entity instanceof SynchronizableInterface) {
+        $entity->setSyncing(TRUE);
+      }
       $entity->changed->preserve = TRUE;
       $entity->save();
     }
