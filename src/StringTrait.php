@@ -30,7 +30,7 @@ trait StringTrait {
     return $string;
   }
   
-    /**
+  /**
    * Brutally check if substrings between heystacks and needles intersect.
    *
    * Comparison is case-insensitive.
@@ -59,6 +59,39 @@ trait StringTrait {
     }
 
     return FALSE;
+  }
+
+  /**
+   * Validates an email requiring a TLD.
+   *
+   * @param string $email
+   *   Email address.
+   *
+   * @return bool
+   *   TRUE is email is valid.
+   */
+  public function validateEmail(string $email): bool {
+
+    // Basic Syntax Check using PHP's built-in filter.
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+      return FALSE;
+    }
+
+    $tld_pattern = '/\.[a-z]{2,63}$/i';
+
+    // Domain part for the TLD structure.
+    $parts = explode('@', $email);
+    $domain = end($parts);
+    if (!preg_match($tld_pattern, $domain)) {
+      return FALSE;
+    }
+
+    // Consecutive dots in the domain.
+    if (str_contains($domain, '..')) {
+      return FALSE;
+    }
+
+    return TRUE;
   }
 
 }
