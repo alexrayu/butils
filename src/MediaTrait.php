@@ -110,4 +110,26 @@ trait MediaTrait {
     return $this->fileUrlImageStyle($file, $image_style_name);
   }
 
+  /**
+   * Finds a media item by file uri.
+   *
+   * @param string $uri
+   *   File uri.
+   * @param string $field_name
+   *   Media field name, like "field_media_image".
+   *
+   * @return array|null
+   *   An array of found media ids.
+   */
+  public function mediaByUri($uri, $field_name) {
+    $files = $this->entityTypeManager
+      ->getStorage('file')
+      ->loadByProperties(['uri' => $uri]);
+    if (!$files) {
+      return [];
+    }
+    $fid = reset($files)->id();
+    return $this->mediaByFid($field_name, $fid);
+  }
+
 }
