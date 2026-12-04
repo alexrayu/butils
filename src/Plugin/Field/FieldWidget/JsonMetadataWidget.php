@@ -2,21 +2,20 @@
 
 namespace Drupal\butils\Plugin\Field\FieldWidget;
 
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\WidgetBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Defines the 'json_metadata' field widget.
- *
- * @FieldWidget(
- *   id = "json_metadata",
- *   label = @Translation("JSON Metadata"),
- *   field_types = {
- *      "json_metadata"
- *    }
- * )
  */
+#[FieldWidget(
+  id: 'json_metadata',
+  label: new TranslatableMarkup('JSON Metadata'),
+  field_types: ['json_metadata'],
+)]
 class JsonMetadataWidget extends WidgetBase {
 
   /**

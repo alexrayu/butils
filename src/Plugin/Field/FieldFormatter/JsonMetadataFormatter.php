@@ -2,20 +2,19 @@
 
 namespace Drupal\butils\Plugin\Field\FieldFormatter;
 
+use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterBase;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Plugin implementation of the 'JSON Metadata' formatter.
- *
- * @FieldFormatter(
- *   id = "json_metadata",
- *   label = @Translation("JSON Metadata"),
- *   field_types = {
- *     "json_metadata"
- *   }
- * )
  */
+#[FieldFormatter(
+  id: 'json_metadata',
+  label: new TranslatableMarkup('JSON Metadata'),
+  field_types: ['json_metadata'],
+)]
 class JsonMetadataFormatter extends FormatterBase {
 
   /**

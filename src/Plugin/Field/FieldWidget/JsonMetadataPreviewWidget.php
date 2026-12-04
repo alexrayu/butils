@@ -2,21 +2,20 @@
 
 namespace Drupal\butils\Plugin\Field\FieldWidget;
 
+use Drupal\Core\Field\Attribute\FieldWidget;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\WidgetBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Defines the 'json_metadata_preview' field widget.
- *
- * @FieldWidget(
- *   id = "json_metadata_preview",
- *   label = @Translation("JSON Metadata Preview"),
- *   field_types = {
- *      "json_metadata"
- *    }
- * )
  */
+#[FieldWidget(
+  id: 'json_metadata_preview',
+  label: new TranslatableMarkup('JSON Metadata Preview'),
+  field_types: ['json_metadata'],
+)]
 class JsonMetadataPreviewWidget extends WidgetBase {
 
   /**

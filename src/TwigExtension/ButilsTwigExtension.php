@@ -24,7 +24,7 @@ class ButilsTwigExtension extends AbstractExtension {
   /**
    * {@inheritdoc}
    */
-  public function getFilters() {
+  public function getFilters(): array {
     return [
       new TwigFilter('empty', [$this, 'checkEmpty']),
       new TwigFilter('uriToString', [$this, 'uriToString']),

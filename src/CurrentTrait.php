@@ -24,18 +24,17 @@ trait CurrentTrait {
    *   Current page entity.
    */
   public function currentEntity($type = '') {
-    $page_entity = &drupal_static('butils_page_entity', NULL);
-    if (!empty($page_entity)) {
-      return $page_entity;
+    $cache = \Drupal::cache('memory');
+    if ($cached = $cache->get('butils.page_entity')) {
+      return $cached->data;
     }
     $current_entities = $this->currentEntities();
-    if (!empty($current_entities)) {
-      if (!empty($type)) {
-        $page_entity = $current_entities[$type] ?? NULL;
-      }
-      else {
-        $page_entity = reset($current_entities);
-      }
+    if (empty($current_entities)) {
+      return NULL;
+    }
+    $page_entity = !empty($type) ? ($current_entities[$type] ?? NULL) : reset($current_entities);
+    if ($page_entity) {
+      $cache->set('butils.page_entity', $page_entity);
     }
 
     return $page_entity;
@@ -48,9 +47,9 @@ trait CurrentTrait {
    *   Current page entities.
    */
   public function currentEntities() {
-    $page_entities = &drupal_static('butils_page_entities');
-    if (!empty($page_entities)) {
-      return $page_entities;
+    $cache = \Drupal::cache('memory');
+    if ($cached = $cache->get('butils.page_entities')) {
+      return $cached->data;
     }
     $types = array_keys($this->entityTypeManager->getDefinitions());
     $types = array_merge([
@@ -73,6 +72,10 @@ trait CurrentTrait {
           $page_entities[$type] = $page_entity;
         }
       }
+    }
+
+    if ($page_entities) {
+      $cache->set('butils.page_entities', $page_entities);
     }
 
     return $page_entities;

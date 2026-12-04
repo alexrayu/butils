@@ -18,12 +18,22 @@ trait DebugTrait {
    *   Message.
    */
   public function debugLog($channel, $message) {
-    $log =& drupal_static('butils_debug_log', []);
-    $log[$channel] = $log[$channel] ?? [];
+    $log = $this->getDebugLog();
     $log[$channel][] = [
       'micros' => microtime(TRUE),
       'message' => $message,
     ];
+    \Drupal::cache('memory')->set('butils.debug_log', $log);
+  }
+
+  /**
+   * Returns the debug log records collected during the request.
+   *
+   * @return array
+   *   Records keyed by channel.
+   */
+  public function getDebugLog(): array {
+    return \Drupal::cache('memory')->get('butils.debug_log')->data ?? [];
   }
 
 }

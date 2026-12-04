@@ -23,6 +23,7 @@ services:
     class: Drupal\butils\EventSubscriber\DebugLog
     arguments:
       - '@logger.factory'
+      - '@butils'
     tags:
       - { name: event_subscriber }
   butils.twig_extension:

@@ -93,7 +93,7 @@ class TruncateHTML {
    */
   protected function init($html, $limit, $ellipsis) {
 
-    $dom = Html::load(mb_convert_encoding($html, 'HTML-ENTITIES', 'UTF-8'));
+    $dom = Html::load($html);
 
     // The body tag node, our html fragment is automatically wrapped in
     // a <html><body> etc.

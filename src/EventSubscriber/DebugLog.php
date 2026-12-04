@@ -6,6 +6,7 @@ use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
+use Drupal\butils\BUtils;
 
 /**
  * Class DebugLog: write the cumulative log on core shutdown.
@@ -24,8 +25,10 @@ class DebugLog implements EventSubscriberInterface {
    *
    * @param \Drupal\Core\Logger\LoggerChannelFactoryInterface $logger_factory
    *   Logger channel factory.
+   * @param \Drupal\butils\BUtils $butils
+   *   Backend utils service holding the debug log.
    */
-  public function __construct(LoggerChannelFactoryInterface $logger_factory) {
+  public function __construct(LoggerChannelFactoryInterface $logger_factory, protected BUtils $butils) {
     $this->logger = $logger_factory->get('debug');
   }
 
@@ -36,7 +39,7 @@ class DebugLog implements EventSubscriberInterface {
    *   The Event to process.
    */
   public function onTerminate(TerminateEvent $event) {
-    $log =& drupal_static('butils_debug_log', []);
+    $log = $this->butils->getDebugLog();
     if (!empty($log)) {
       $flat = '';
       foreach ($log as $channel => $records) {
