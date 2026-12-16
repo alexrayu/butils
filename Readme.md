@@ -436,13 +436,15 @@ if ($butils->userAccessRoles($account, ['editor'])) {
 
 - **entityBuild(entity, view_mode)** - Function. Renders an entity in a view mode.
 - **uriToString** - Filter. Converts a Drupal URI to a URL.
-- **empty** - Filter. Despite its name, returns `TRUE` if the value is **not**
-  empty. An array that only has empty items counts as empty.
+- **not_empty** - Filter. Returns `TRUE` if the value is not empty. An array that
+  only has empty items counts as empty.
+- **empty** - Filter. Deprecated since 5.1.0, use `not_empty`. Despite its name,
+  it also returns `TRUE` if the value is **not** empty.
 
 ```twig
 {{ entityBuild(node, 'teaser') }}
 <a href="{{ node.field_link.uri|uriToString }}">{{ 'More'|t }}</a>
-{% if items|empty %}There are items.{% endif %}
+{% if items|not_empty %}There are items.{% endif %}
 ```
 
 ## Hooks

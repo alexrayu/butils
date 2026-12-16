@@ -3,6 +3,7 @@
 namespace Drupal\butils\TwigExtension;
 
 use Drupal\Core\Entity\EntityInterface;
+use Twig\DeprecatedCallableInfo;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -26,7 +27,11 @@ class ButilsTwigExtension extends AbstractExtension {
    */
   public function getFilters(): array {
     return [
-      new TwigFilter('empty', [$this, 'checkEmpty']),
+      new TwigFilter('not_empty', [$this, 'checkEmpty']),
+      // The name says the opposite of the result.
+      new TwigFilter('empty', [$this, 'checkEmpty'], [
+        'deprecation_info' => new DeprecatedCallableInfo('drupal/butils', '5.1.0', 'not_empty'),
+      ]),
       new TwigFilter('uriToString', [$this, 'uriToString']),
     ];
   }
@@ -39,13 +44,13 @@ class ButilsTwigExtension extends AbstractExtension {
   }
 
   /**
-   * Custom check to tell if variable is empty. Can check 2-level arrays.
+   * Checks that a variable is not empty. Can check 2-level arrays.
    *
    * @param mixed $value
    *   Value to check.
    *
    * @return bool
-   *   Check result.
+   *   TRUE if the value is not empty.
    */
   public static function checkEmpty($value) {
     if (is_array($value)) {
