@@ -97,9 +97,9 @@ class JsonMetadataItem extends FieldItemBase {
   public static function generateSampleValue(FieldDefinitionInterface $field_definition): array {
     $random = new Random();
     $values = [];
-    $values['value'] = [
+    $values['value'] = json_encode([
       'test' => $random->word(10),
-    ];
+    ]);
 
     return $values;
   }

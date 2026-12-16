@@ -121,7 +121,9 @@ trait JsonApiTrait {
       if ($entity instanceof SynchronizableInterface) {
         $entity->setSyncing(TRUE);
       }
-      $entity->changed->preserve = TRUE;
+      if ($entity->hasField('changed')) {
+        $entity->changed->preserve = TRUE;
+      }
       $entity->save();
     }
 

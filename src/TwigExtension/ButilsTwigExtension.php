@@ -26,6 +26,8 @@ class ButilsTwigExtension extends AbstractExtension {
    */
   public function getFilters(): array {
     return [
+      new TwigFilter('not_empty', [$this, 'checkEmpty']),
+      // The name says the opposite of the result. Deprecated in 5.1.0.
       new TwigFilter('empty', [$this, 'checkEmpty']),
       new TwigFilter('uriToString', [$this, 'uriToString']),
     ];
@@ -39,13 +41,13 @@ class ButilsTwigExtension extends AbstractExtension {
   }
 
   /**
-   * Custom check to tell if variable is empty. Can check 2-level arrays.
+   * Checks that a variable is not empty. Can check 2-level arrays.
    *
    * @param mixed $value
    *   Value to check.
    *
    * @return bool
-   *   Check result.
+   *   TRUE if the value is not empty.
    */
   public static function checkEmpty($value) {
     if (is_array($value)) {

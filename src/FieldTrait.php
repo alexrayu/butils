@@ -176,7 +176,7 @@ trait FieldTrait {
     if (!empty($field_item)) {
       $definition = $field_item->getFieldDefinition();
       $field_build = $field_item->view($options['display']);
-      $field_build['#field_type'] = $definition->get('field_type');
+      $field_build['#field_type'] = $definition->getType();
       $field_build['#label_display'] = 'hidden';
     }
 
@@ -212,7 +212,7 @@ trait FieldTrait {
   public function renderField(EntityInterface $entity, $field_name, array $options = []) {
     $field_build = $this->viewField($entity, $field_name, $options);
 
-    switch ($field_build['#field_type']) {
+    switch ($field_build['#field_type'] ?? '') {
       case 'file':
       case 'image':
       case 'entity_reference':

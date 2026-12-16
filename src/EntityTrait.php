@@ -55,6 +55,9 @@ trait EntityTrait {
    *   Field result.
    */
   public function deref($path, $entity) {
+    if (!$entity) {
+      return '';
+    }
     $path_parts = explode('.', $path);
     $entity_type = $entity->getEntityTypeId();
 

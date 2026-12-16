@@ -1,0 +1,4 @@
+watchdog_download:
+  css:
+    component:
+      css/watchdog-download.css: {}

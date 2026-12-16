@@ -43,9 +43,8 @@ trait MediaTrait {
     if (empty($media)) {
       return NULL;
     }
-    return $this->entityTypeManager->getStorage('file')->load(
-      $media->getSource()->getSourceFieldValue($media)
-    );
+    $fid = $media->getSource()->getSourceFieldValue($media);
+    return $fid ? $this->entityTypeManager->getStorage('file')->load($fid) : NULL;
   }
 
   /**

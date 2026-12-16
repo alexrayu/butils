@@ -47,7 +47,8 @@ trait DatetimeTrait {
    * The value is converted to UTC.
    *
    * @param string $string
-   *   String value.
+   *   Date string or timestamp. A timestamp is first converted to local time in
+   *   the default timezone, so pass that one as $timezone.
    * @param string $timezone
    *   The timezone of the original string.
    *
@@ -60,7 +61,7 @@ trait DatetimeTrait {
       return NULL;
     }
     try {
-      $str_time = date(DateTimeItemInterface::DATETIME_STORAGE_FORMAT, $string);
+      $str_time = is_numeric($string) ? date(DateTimeItemInterface::DATETIME_STORAGE_FORMAT, (int) $string) : $string;
       $date = new \DateTime($str_time, new \DateTimeZone($timezone));
       $date->setTimezone(new \DateTimeZone('UTC'));
       return $date->format(DateTimeItemInterface::DATETIME_STORAGE_FORMAT);
@@ -92,7 +93,7 @@ trait DatetimeTrait {
     }
 
     if (!$timezone_to) {
-      $timezone_to = drupal_get_user_timezone();
+      $timezone_to = date_default_timezone_get();
     }
     try {
       $date = new \DateTime($string, new \DateTimeZone($timezone));

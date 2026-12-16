@@ -1,0 +1,8 @@
+butils.watchdog_markdown:
+  path: '/admin/reports/dblog/event/{event_id}/markdown'
+  defaults:
+    _controller: '\Drupal\butils\Controller\WatchdogMarkdownController::download'
+  requirements:
+    _permission: 'access site reports'
+    _module_dependencies: 'dblog'
+    event_id: '\d{1,18}'

@@ -1,180 +1,497 @@
-#Back end Utils
-
-Frequently reusable snippets from Drupal 8 and 9 code, that it seemed logical to
-abstract into a reusable module code.
-
-Service name: ```butils```
-
-## Sections / Traits
-
-### Array Trait
-Contains helper functions for array handling.
-
-- **arrayMap()** - Get a key from array by path, like ```key.subkey```.
-
-This function can be used if existance of the path is not certain.
-
-### CSV Trait
-Contains helper functions for working with CSV files.
-
-- **loadCsv()** - Loads a CSV file into an array using header keys as array keys.
-- **writeCsv()** - Writes an array into a CSV file.
-
-### DateTime Trait
-Contains helper functions for Drupal datetime transcoding and formatting.
-
-- **strToStamp()** - Converts date to timestamp with the time zone in mind.
-
-- **strToDate()** - Formats the string date into datetime. Needed for datetime
-fields.
-
-- **dateToStamp()** - Convert date to timestamp with time zone in mind.
-
-- **dateToFormat()** - Formats the datetime string with time zone in mind.
-
-###DomDocument Trait
-DomDocument related utilities.
-
-- **domNodeInnerHtml()** - Get the inner html of a node without parent tag.
-
-### Entity Trait
-Contains Drupal content entity related helper functions.
-
-- **toEntity()** - Checks whether an entity with parameters exists, and returns
-it, or creates a new entity.
-
-- **deref()** - Gets entity's value by path, like ```key.subkey```.
-The function handles also reference fields and webform submissions.
-
-Example: ```field_attached_file.0.field_caption```.
-
-- **getViewModes()** - Gets the Drupal entity's enabled view modes.
-
-- **entityCountWords()** - Counts words in a Drupal entity build using a view mode.
-
-- **entityBuild()** - Build a Drupal entity render array using a view mode.
-
-- **entityRender()** - Renders a Drupal entity using a view mode.
-
-### Field Trait
-Helper functions for working with Drupal fields.
-
-- **getFieldDefinitions()** - Gets all Drupal entity field definitions of an 
-  entity type and bundle. Can be used to check what fields of what type the 
-  bundle has.
-
-- **getFieldDefinitionsDetails()** - Gets additional information for the field
-definition. Parameter is an array with field definition array, field name 
-(details of whitch need to be loaded), entity type, and bundle.
-
-- **emptyField()** - Empties the Drupal entity field correctly, by removing the 
-  field instance.
-
-- **viewField()** - Get a build array of a field of an entity without wrappers
- and labels.
-
-- **renderField()** - Render a field of a Drupal entity without wrappers and labels.
-
-- **getFieldValueByIds()** - Gets value of a field of a Drupal entity without loading
-the entity itself. Use with caution, do not use in blanket operations!
-
-### File Trait
-Helper functions to work with Drupal file entities.
-
-- **findFilesRecurive()** - Finds files in a folder and subfolders recursively.
-
-- **fileRelativeUrl()** - Gets the file's relative URL.
-
-- **uriToRelative()** - Converts URI to relative URL.
-
-### Html Trait
-Contains some helpers for Html and Xml.
-
-- **cleanHtml()** - Cleans out some common HTML abuses. Removes comments, multiple
-breaks, multiple subsequent CR and LF elements.
-
-- **htmlToText()** - A wrapper around Drupal's function that converts HTML to text
-preserving the document's look where possible (not just strip_tags()).
-  
-- **truncateHtml()** - Truncates a html string to a number of characters or words.
-
-- **stripLinks()** - Strips links but preserve their text labels.
-
-- **countWords()** - Counts words in a html string or plain text.
-
-### ImageStyle Trait
-Contains helper functions to work with Drupal image styles.
-
-- **flushImageStyle()** - Flushes a specific Drupal image style derivatives.
-
-- **flushAllImageStyles()** - Flushes derivatives for all Drupal image styles.
-
-- **flushFileImageStyle()** - Flush the image style derivative of an image file.
-
-- **flushFileAllImageStyles()** - Flash all image style derivatives of an image file.
-
-- **rebuildImageStyles()** - Flush and rebuild image style derivatives for a file.
-
-### Media Trait
-Contains helper functions to work with Drupal core media.
-
-- **mediaByFid()** - Find the media entity by its file id.
-
-### Paragraphs Trait
-Drupal Paragraphs related helper functions and utilities.
-
-- **deleteParagraphsRecurively()** - Deletes nested paragraphs recursively.
-
-- **paragraphParentNode()** - Get the paragraph's parent node even for nested
-paragraphs, recursively.
-  
-### SqlQuery Trait
-Drupal SqlQuery related helper functions.
-
-- **sqlQueryToString()** - Converts SQL Query to string in cases when the usual
-**$query->toString()** does not cut it.
-  
-### State Trait
-Drupal State API helper functions.
-
-- **getState()** - Get State API variable value.
-
-- **setState()** - Set State API variable value.
-
-### String Trait
-String related helper functions.
-
-- **cleanString()** - Remove non-UTF characters form string.
-
-### Taxonomy Trait
-Drupal Taxonomy related helper functions.
-
-- **toTerm()** - Get an existing taxonomy term or create a new one.
-
-- **toTerms()** - A wrapper around ```toTerm()``` for multiple terms.
-
-- **toHierarchicalTerms()** - A wrapper for ```toTerms()``` for with hierarchical
-structure.
-
-- **getTermsList()** - Gets all terms in a vocabulary by key/value conditions.
-
-### Uri Trait
-Drupal Uri handling helper functions.
-
-- **uriToString()** - Converts Drupal URI to string.
-
-### User Trait
-Drupal User entity helper functions.
-
-- **userAccessRoles()** - Checks an account access against an array of roles.
-Use case - "allow access for the administrator and editor roles".
-
-### Xml Trait
-Functions to facilitate working with Xml.
-
-- **loadXmlFile()** - Loads and decodes and XML file.
-
-- **mapXmlValues()** - Gets XML values by map like ```key.subkey```, respecting
-the specific XML single/multiple value handling difference.
-
-- **cleanXml()** - Removes Win-specific characters from Xml.
+# Backend Utils
+
+Reusable helper functions for Drupal backend code, collected in one service.
+Also ships a few Twig helpers, a JSON metadata field type and a Markdown
+download for log messages.
+
+- Requires Drupal 11.3 or later. Sites on older versions use the 3.0.x releases.
+- This is the Readme of 4.x. Notes on odd results below are fixed in 5.x, which
+  has breaking changes.
+- Install: `composer require drupal/butils`, then `drush en butils`.
+
+## Usage
+
+All helpers are methods of the `butils` service:
+
+```php
+$butils = \Drupal::service('butils');
+$term_id = $butils->toTerm('News', 'tags');
+```
+
+In classes, inject the service. It can be autowired by its class name:
+
+```php
+use Drupal\butils\BUtils;
+
+public function __construct(protected BUtils $butils) {}
+```
+
+Some helpers need another module: Media, Taxonomy, Views, Image, File, or the
+contributed Paragraphs, Profile, Redirect and Webform modules. They are not
+dependencies of butils, so enable the module before calling its helpers.
+
+## Helpers
+
+- [Array](#array) | [CSV](#csv) | [Current page](#current-page) |
+  [Datetime](#datetime) | [Debug](#debug) | [DOM](#dom) | [Entity](#entity) |
+  [Field](#field) | [File](#file) | [HTML](#html) |
+  [Image style](#image-style) | [JSON:API and HTTP](#jsonapi-and-http) |
+  [JSON metadata](#json-metadata) | [Media](#media) | [Menu](#menu) |
+  [Paragraphs](#paragraphs) | [Redirects](#redirects) |
+  [SQL query](#sql-query) | [State](#state) | [String](#string) |
+  [Taxonomy](#taxonomy) | [URI](#uri) | [User](#user) |
+  [Utilities](#utilities) | [Views](#views) | [XML](#xml)
+
+### Array
+
+- **arrayMap($paths, $data)** - Gets a value from a nested array by a path like
+  `key.subkey`. With several paths, returns the first non-empty value. Returns
+  `FALSE` if nothing is found.
+- **arrayDiff($array1, $array2)** - Compares two arrays recursively. Returns
+  changed and added keys with their new value, and removed keys with `NULL`.
+- **arraySlice($data, $format)** - Slices a list with a Python-like expression:
+  a range (`[0:3]`, end not included) or a list of positions (`[0, 2]`). Give
+  both ends of a range: an open end (`[1:]`) leaves out the last item, and
+  negative positions are one off.
+- **arrayInsertAfterKey(&$array, $after_key, $new_key, $new_value)** - Inserts an
+  item after a key of an associative array. Returns whether it was inserted. If
+  the new key is already taken, it gets a `_` prefix.
+
+```php
+$name = $butils->arrayMap(['profile.name', 'user.name'], $data);
+$butils->arrayInsertAfterKey($form, 'title', 'subtitle', $element);
+```
+
+### CSV
+
+- **loadCsv($path, $key_id, $delimiter)** - Loads a CSV file. Returns `header`
+  and `data`, where each row is keyed by the header. Rows are keyed by the
+  `$key_id` column. Without it, rows are numbered and the number is added as a
+  `csv_uuid` column. The delimiter is detected if not given.
+- **detectCsvDelimiter($path)** - Detects the delimiter from the first line:
+  `;`, `,`, tab or `|`.
+- **saveCsv($path, $data, $header)** - Writes rows to a comma-separated file and
+  creates the directory if needed.
+
+```php
+$csv = $butils->loadCsv('private://import/products.csv', 'sku');
+$name = $csv['data']['A-100']['name'];
+$butils->saveCsv('private://export/products.csv', $rows, ['sku', 'name']);
+```
+
+### Current page
+
+- **currentEntity($type)** - Gets the main entity of the current page. Nodes and
+  users are preferred if the route has several. The first result is kept for the
+  request, even if a later call asks for another `$type`; `currentEntities()`
+  has them all. Also available as the function `butils_page_entity()`.
+- **currentEntities()** - Gets all entities of the current route, keyed by
+  entity type.
+- **currentLanguage()** - Gets the current content language.
+- **currentUser()** - Gets the current user account.
+- **currentRoute()** - Gets the current route match.
+- **currentRequest()** - Gets the current request.
+- **currentPath()** - Gets the request URI, including the query string.
+- **arg($pos)** - Gets one part of the request URI by position, or all parts. A
+  replacement for `arg()` of Drupal 7.
+- **isFrontPage()** - Checks if this is the front page.
+- **isBuilder()** - Checks if this is a Layout Builder page.
+
+```php
+$node = $butils->currentEntity('node');
+$langcode = $butils->currentLanguage()->getId();
+```
+
+### Datetime
+
+Time zones default to UTC for the source value.
+
+- **strToStamp($string, $timezone)** - Converts a date string to a timestamp.
+  Returns 0 if the date is invalid.
+- **strToDate($string, $timezone)** - Converts a date string to the UTC storage
+  format of datetime fields. Also takes a timestamp; then pass the default time
+  zone of the site as `$timezone`.
+- **dateToStamp($string, $timezone, $timezone_to)** - Converts the value of a
+  datetime field to a timestamp. `$timezone_to` does not change the result.
+- **dateToFormat($string, $format, $timezone, $timezone_to)** - Formats the value
+  of a datetime field with a date format of the site, such as `short`. Converts
+  to the default time zone unless `$timezone_to` is given.
+
+```php
+$stamp = $butils->strToStamp('2026-12-16 10:00', 'Europe/Berlin');
+$label = $butils->dateToFormat($node->field_date->value, 'medium');
+```
+
+### Debug
+
+- **debugLog($channel, $message)** - Collects a message with its time. All
+  messages of a request are written as one log entry of the type `debug` when
+  the request ends, with the time passed between them.
+- **getDebugLog()** - Gets the messages collected so far, keyed by channel.
+
+```php
+$butils->debugLog('import', 'Start');
+$this->runImport();
+$butils->debugLog('import', 'Done');
+```
+
+### DOM
+
+The functions that take a `$selector` accept a `DOMDocument` or an HTML string,
+and support one simple selector: a tag with either classes, an ID or
+`[attribute=value]`. If you combine these, only the last one counts. Nested
+selectors like `ul a` do not work.
+
+- **domFind($dom, $selector, $inner)** - Gets the HTML of the first match, or
+  `NULL`. With `$inner`, only its contents.
+- **domFindAll($dom, $selector, $inner)** - Gets the HTML of all matches.
+- **domDelAll($dom, $selector)** - Removes all matches and returns the HTML.
+- **domDelByClass($dom, $class)**, **domDelById($dom, $id)** - Remove elements
+  from a `DOMDocument`. Partial matches count: `card` also removes `cardinal`.
+- **domGetAttributes($dom)** - Gets the attributes of the first element.
+- **domGetBodyHtml($dom)** - Gets the HTML of the document body.
+- **domNodeInnerHtml($node)** - Gets the HTML of a node without its own tag.
+- **loadHtml($html)** - Loads HTML into a `DOMDocument` with an HTML5 parser.
+- **parseQuerySelector($selector)** - Splits a selector into tag and attributes.
+
+```php
+$button = $butils->domFind($html, 'a.button');
+$html = $butils->domDelAll($html, 'div.advert');
+```
+
+### Entity
+
+Loading and checking:
+
+- **entityLoad($type, $id)** - Loads one entity, or several for an array of IDs.
+- **entityQuery($type)** - Gets an entity query. Call `accessCheck()` on it.
+- **entityTypeExists($type)** - Checks if an entity type exists.
+- **entityExists($type, $id)** - Checks if an entity exists, without loading it.
+- **toEntity($type, $values)** - Gets the first entity with these values, or
+  creates and saves one.
+- **deref($path, $entity)** - Gets a value by a path through fields and
+  references, like `field_author.0.field_city`. The path has to end with a
+  field, not with a reference. Works with webform submissions too.
+
+Rendering:
+
+- **getViewModes($entity_type, $bundle, $labels_only)** - Gets the view modes of
+  an entity type or bundle.
+- **entityBuild($entity, $view_mode)** - Gets the render array of an entity.
+- **entityRender($entity, $view_mode)** - Renders an entity to HTML.
+- **entityCountWords($entity, $view_mode)** - Counts the words of a rendered
+  entity.
+
+Mapping values to fields, for example in an import. These functions do not save
+the entity. An empty value empties the field, and 0 counts as empty. All but
+`mapKeyValues()` return `FALSE` if the entity does not have the field.
+
+- **mapString($entity, $field_name, $value, $input_format)** - Sets a text. Give
+  a text format for formatted text fields.
+- **mapValue($entity, $field_name, $value)** - Sets any value.
+- **mapBool($entity, $field_name, $value)** - Sets a boolean.
+- **mapNum($entity, $field_name, $value)** - Sets a number.
+- **mapTerm($entity, $field_name, $vid, $value, $langcode)** - Sets terms by
+  name and creates missing ones. A nested array is a term hierarchy.
+- **mapKeyValues($entity, $field_name, $keys, $values)** - Sets a field that
+  stores `key` and `value` pairs.
+
+```php
+$node = $butils->toEntity('node', ['type' => 'product', 'title' => 'A-100']);
+$butils->mapString($node, 'body', $html, 'basic_html');
+$butils->mapTerm($node, 'field_tags', 'tags', ['News', 'Press']);
+$node->save();
+
+$city = $butils->deref('field_author.0.field_city', $node);
+```
+
+### Field
+
+- **getFieldDefinitions($entity_type, $bundle)** - Gets the fields of a bundle,
+  with details such as label, type, widget and reference target. For base
+  fields, the description is the label.
+- **bundleHasField($field_name, $entity_type, $bundle)** - Checks if a bundle has
+  a field.
+- **viewField($entity, $field_name, $options)** - Gets the render array of a
+  field without its label. Options: `display` (view mode) and `multiple` (set to
+  `FALSE` for the first item only).
+- **renderField($entity, $field_name, $options)** - Renders a field. Text is
+  returned without tags unless the option `full_html` is set.
+- **emptyField($entity, $field_name, $save)** - Removes all values of a field.
+  Saves the entity unless `$save` is `FALSE`.
+- **fieldRemoveReferenceRevision($parent, $field_name, $target_id)** - Removes an
+  entity from a reference field or a reference revisions field (Paragraphs), and
+  saves the parent. Returns the number of remaining items.
+- **fieldRemoveRerence($parent, $field_name, $target_id)** - Do not use: it does
+  not remove the target.
+
+Two functions work on the database directly, for speed-critical code only:
+
+- **getFieldValueByIds($entity_id, $field_name, $entity_type, $delta)** - Gets a
+  single field value without loading the entity.
+- **emptyFieldDb($entity_id, $field_name, $entity_type)** - Deletes the field
+  values of one or more entities. Does not clear caches.
+
+```php
+$teaser = $butils->renderField($node, 'body', ['display' => 'teaser']);
+```
+
+### File
+
+- **fileRelativeUrl($file)**, **fileAbsoluteUrl($file)** - Get the URL of a file
+  entity.
+- **uriToRelative($uri)**, **uriToAbsolute($uri)** - Get the URL of a file URI
+  like `public://image.jpg`.
+- **fileRealPath($uri)** - Gets the path in the file system.
+- **fileUrlImageStyle($file, $image_style_name)** - Gets the image style URL of a
+  file entity or file ID.
+- **findFilesRecurive($paths, $extensions, $start)** - Finds files by extension
+  in folders and subfolders. With `$start`, skips everything before that file.
+
+```php
+$files = $butils->findFilesRecurive(['/data/import'], ['jpg', 'png']);
+```
+
+### HTML
+
+- **cleanHtml($html)** - Removes comments, invalid characters, repeated line
+  breaks and repeated spaces.
+- **htmlToText($html)** - Converts HTML to plain text and keeps the structure
+  where possible.
+- **truncateHtml($html, $type, $limit, $ellipsis, $count_html)** - Truncates
+  HTML and keeps it valid. `$type` (`chars` or `words`) only applies when
+  `$count_html` is `FALSE`. Otherwise the limit is in characters, tags included.
+- **stripTags($html, $tags)** - Removes the listed tags and keeps their contents.
+  Pass the tags as an array, or separated by commas without spaces.
+- **stripEmptyTags($html, $tags)** - Removes the listed tags if they are empty.
+- **stripLinks($html)** - Removes links and keeps their text.
+- **replaceTag($html, $tag, $replacement_tag)** - Replaces a tag with another.
+  Its attributes are lost.
+- **countWords($html)** - Counts the words of HTML or plain text.
+
+```php
+$intro = $butils->truncateHtml($html, 'words', 30, TRUE, FALSE);
+$html = $butils->stripTags($html, ['span', 'font']);
+```
+
+### Image style
+
+- **imageStyleUrl($image_uri, $id, $type)** - Gets the URL of an image in an
+  image style, or its URI with the type `uri`.
+- **flushImageStyle($id)** - Deletes all derivatives of an image style.
+- **flushAllImageStyles()** - Deletes all derivatives of all image styles.
+- **flushFileImageStyle($file, $id)** - Deletes the derivative of one file in an
+  image style.
+- **flushFileAllImageStyles($file)** - Deletes all derivatives of one file.
+- **rebuildImageStyles($file, $styles)** - Creates the derivatives of a file in
+  the given image styles, or in all of them.
+
+### JSON:API and HTTP
+
+- **jsonApiQuery($url, $params, $timeout)** - Requests a JSON:API URL and returns
+  its `data`, or an empty array on failure. `$params` are filters. Their values
+  are not URL-encoded, so encode them first.
+- **httpGet($url, $timeout)** - Sends a GET request. Returns `code` and `text`.
+
+```php
+$items = $butils->jsonApiQuery('https://example.com/jsonapi/node/article', [
+  'status' => 1,
+]);
+```
+
+### JSON metadata
+
+Stores any data on an entity in a field of the type
+[JSON Metadata](#json-metadata-field). The field name defaults to
+`field_json_metadata`.
+
+- **getEntityMeta($entity, $field_name)** - Gets all metadata as an array.
+- **getEntityMetaItem($entity, $key, $field_name)** - Gets one value.
+- **setEntityMeta($entity, $meta, $field_name, $save)** - Replaces all metadata.
+- **setEntityMetaItem($entity, $key, $value, $field_name, $save)** - Sets one
+  value and keeps the others.
+
+The setters save the entity unless `$save` is `FALSE`. They keep its changed
+date, and mark it as syncing so that no new revision is created.
+
+```php
+$butils->setEntityMetaItem($node, 'import_id', 'A-100');
+$import_id = $butils->getEntityMetaItem($node, 'import_id');
+```
+
+### Media
+
+- **mediaFile($media)** - Gets the file of a media entity or media ID.
+- **mediaFileUrl($media, $absolute)** - Gets the file URL of a media entity.
+- **mediaFileUrlImageStyle($media, $image_style_name)** - Gets the image style
+  URL of a media entity or media ID.
+- **mediaMetadata($media)** - Gets all metadata that the media source provides.
+- **mediaByFid($field_name, $fid)** - Finds media IDs by file ID. `$field_name`
+  is the source field, like `field_media_image`.
+- **mediaByUri($uri, $field_name)** - Finds media IDs by file URI.
+
+```php
+$url = $butils->mediaFileUrlImageStyle($media, 'large');
+$ids = $butils->mediaByUri('public://logo.png', 'field_media_image');
+```
+
+### Menu
+
+- **menuTreeLinks($menu_name)** - Gets the links of a menu as an array with
+  `href`, `label` and `children`. Two levels deep.
+- **menuTree($menu_name)** - Gets the enabled menu links that the user may access.
+- **menuBuild($menu_name)** - Gets the render array of a menu.
+
+### Paragraphs
+
+- **deleteParagraphsRecurively($field_values)** - Deletes paragraphs and all
+  paragraphs nested in them.
+- **paragraphParentNode($entity)** - Gets the node of a paragraph, however deep it
+  is nested.
+
+```php
+$butils->deleteParagraphsRecurively($node->get('field_content')->getValue());
+```
+
+### Redirects
+
+- **redirectToEntity($path, $entity)** - Creates a 301 redirect from a path to an
+  entity, unless there already is a redirect for that path and language.
+
+### SQL query
+
+- **sqlQueryToString($query)** - Gets a query as SQL with its values filled in.
+  For debugging only: the values are not escaped.
+
+### State
+
+- **getState($key)**, **setState($key, $value)**, **delState($key)** - Get, set
+  and delete a State API value.
+
+### String
+
+- **cleanString($string)** - Removes invalid characters and repeated line breaks.
+- **inStr($needle, $haystack)** - Checks if any of the needles is in any of the
+  haystacks. Ignores case.
+- **validateEmail($email)** - Validates an email address and requires a top-level
+  domain, so `user@localhost` is invalid.
+
+### Taxonomy
+
+- **toTerm($name, $vid, $langcode)** - Gets the ID of a term by name, and creates
+  the term if it is missing.
+- **toTerms($names, $vid, $langcode)** - The same for several names.
+- **toHierarchicalTerms($parts, $vid, $langcode)** - The same for a hierarchy,
+  from the top term down. Returns the ID of the last term. If a term with the
+  last name exists anywhere in the vocabulary, that one is returned.
+- **getTermsList($vocabulary, $show_hierarchy)** - Gets all terms as ID and name,
+  for example for select options. Can indent child terms with dashes.
+- **termsTree($vid, $parent, $max_depth, $load_entities)** - Gets the term tree of
+  a vocabulary.
+- **termsByName($name, $vid)** - Loads terms by name.
+- **getTermChildren($term, $depth, $load_entities)** - Gets the terms below a term.
+- **getTermParent($tid)** - Gets the ID of the parent term.
+- **getTermYoungerSiblings($tid)** - Gets the IDs of terms with the same parent
+  and a lower weight. Not for top-level terms.
+
+```php
+$tid = $butils->toHierarchicalTerms(['Europe', 'Germany', 'Stuttgart'], 'places');
+$options = $butils->getTermsList('places', TRUE);
+```
+
+### URI
+
+- **uriToString($uri, $options)** - Converts a Drupal URI like `entity:node/1` or
+  `internal:/contact` to a URL. Useful for link fields.
+
+### User
+
+- **userAccessRoles($account, $rids)** - Checks if a user has one of the roles.
+  Always `TRUE` for the `administrator` role. User 1 passes without that role
+  only as the current user, not as a loaded user or an ID.
+- **isAdmin($account)** - Checks if a user, by default the current one, has the
+  `administrator` role. The same applies to user 1.
+- **getProfile($uid, $type)** - Gets a profile of a user (Profile module).
+- **composeUsername($first_name, $last_name)** - Creates an unused user name like
+  `jane.doe` or `jane.doe.1`.
+
+```php
+if ($butils->userAccessRoles($account, ['editor'])) {
+  // Administrators and editors.
+}
+```
+
+### Utilities
+
+- **formatBytes($bytes, $precision)** - Formats a size, like `1.5 KB`.
+
+### Views
+
+- **viewsExposedForm($view_name, $display_name)** - Gets the exposed form of a
+  view, to place it anywhere.
+
+### XML
+
+- **loadXmlFile($path)** - Loads an XML file into an array.
+- **mapXmlValues($path, $data, $options)** - Gets values from loaded XML by a path
+  like `item.name`, whether the file has one `item` or several. Options: `trim`
+  and `force_array`, both on by default. Values of repeated elements are not
+  trimmed.
+- **cleanXml($xml)** - Replaces Windows-specific characters. En and em dashes
+  come out swapped.
+
+## Twig
+
+- **entityBuild(entity, view_mode)** - Function. Renders an entity in a view mode.
+- **uriToString** - Filter. Converts a Drupal URI to a URL.
+- **not_empty** - Filter. Returns `TRUE` if the value is not empty. An array that
+  only has empty items counts as empty.
+- **empty** - Filter. Use `not_empty` instead: despite its name, this one also
+  returns `TRUE` if the value is **not** empty. Deprecated in 5.1.0.
+
+```twig
+{{ entityBuild(node, 'teaser') }}
+<a href="{{ node.field_link.uri|uriToString }}">{{ 'More'|t }}</a>
+{% if items|not_empty %}There are items.{% endif %}
+```
+
+## Hooks
+
+- **hook_node_save($node)** - Invoked after a node was created or updated. Replaces
+  separate insert and update hooks.
+
+```php
+function mymodule_node_save(NodeInterface $node) {
+  // Runs for new and for updated nodes.
+}
+```
+
+## JSON metadata field
+
+The field type **JSON Metadata** stores JSON on an entity. Name the field
+`field_json_metadata` to use the [helpers](#json-metadata) without a field name.
+
+There are two widgets: a text area to edit the JSON, and a preview that only
+shows it. The formatter prints the JSON as code.
+
+## Watchdog entry download
+
+The details page of a log message (`/admin/reports/dblog/event/{id}`) has a
+download icon in the top right corner. It saves the entry as a Markdown file
+with all its fields, placeholders and the backtrace. Requires the Database
+Logging module and the "View site reports" permission.
+
+The file is not masked: it contains the IP address, the user name and full URLs
+of the entry. Check it before sharing it.
+
+## Tests
+
+Run the tests with PHPUnit from a Drupal code base that has butils in
+`modules/custom`:
+
+```
+vendor/bin/phpunit -c core/phpunit.xml.dist modules/custom/butils/tests
+```
+
+The tests for Paragraphs, Redirect and Profile are skipped if these modules are
+not in the code base.

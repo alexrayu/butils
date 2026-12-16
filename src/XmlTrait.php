@@ -73,8 +73,7 @@ trait XmlTrait {
     // If directly set as single, return.
     if (isset($value[$dest_key])) {
       $value[$dest_key] = is_string($value[$dest_key]) && $trim ? trim($value[$dest_key]) : $value[$dest_key];
-      $is_collection = $this->isCollection($value[$dest_key]);
-      if ($force_array && (!is_array($value[$dest_key]) || !$is_collection)) {
+      if ($force_array && (!is_array($value[$dest_key]) || !$this->isCollection($value[$dest_key]))) {
         return [$value[$dest_key]];
       }
       else {
