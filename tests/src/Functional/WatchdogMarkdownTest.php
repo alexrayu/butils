@@ -127,6 +127,28 @@ MD;
   }
 
   /**
+   * Tests line breaks, multibyte characters and file names.
+   */
+  public function testFormatting(): void {
+    $this->drupalLogin($this->drupalCreateUser(['access site reports']));
+    $wid = $this->createEntry([
+      'type' => 'Foo/Bar 50%',
+      'message' => 'One<br />Two',
+      'variables' => serialize(['@a' => 'хорошо Å', '@b' => "x\r# y\r\nz"]),
+    ]);
+    $this->drupalGet("admin/reports/dblog/event/$wid/markdown");
+    $this->assertSession()->responseHeaderEquals('Content-Disposition', "attachment; filename=watchdog-$wid-foo-bar-50.md");
+    $this->assertSession()->responseContains("```\nOne\nTwo\n```");
+    // Some letters contain the byte of a Unicode line break.
+    $this->assertSession()->responseContains('- @a: `хорошо Å`');
+    $this->assertSession()->responseContains("- @b:\n\n  ```\n  x\n  # y\n  z\n  ```");
+
+    $wid = $this->createEntry(['type' => '', 'message' => 'x', 'variables' => serialize([])]);
+    $this->drupalGet("admin/reports/dblog/event/$wid/markdown");
+    $this->assertSession()->responseHeaderEquals('Content-Disposition', "attachment; filename=watchdog-$wid.md");
+  }
+
+  /**
    * Creates a watchdog entry.
    *
    * @param array $fields

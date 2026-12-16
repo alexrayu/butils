@@ -43,7 +43,9 @@ class WatchdogMarkdownController extends ControllerBase {
       throw new NotFoundHttpException();
     }
 
-    $filename = 'watchdog-' . $entry->wid . '-' . Html::getClass($entry->type) . '.md';
+    // The header only accepts ASCII file names.
+    $type = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($entry->type)), '-');
+    $filename = implode('-', array_filter(['watchdog', $entry->wid, $type])) . '.md';
     return new Response($this->toMarkdown($entry), Response::HTTP_OK, [
       'Content-Type' => 'text/markdown; charset=UTF-8',
       'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),
@@ -98,7 +100,7 @@ class WatchdogMarkdownController extends ControllerBase {
       '# Watchdog entry ' . $entry->wid . ': ' . $entry->type,
       implode("\n", $fields),
       '## Message',
-      $this->codeBlock(Html::decodeEntities(strip_tags($message))),
+      $this->codeBlock(Html::decodeEntities(strip_tags(preg_replace('/<br\s*\/?>[\r\n]*/i', "\n", $message)))),
       '## Message template',
       $this->codeBlock($entry->message),
     ];
@@ -138,7 +140,7 @@ class WatchdogMarkdownController extends ControllerBase {
       return "- $label: (empty)";
     }
     // Multiline values go into a code block that belongs to the item.
-    if (preg_match('/\R/', $value)) {
+    if (strpbrk($value, "\r\n") !== FALSE) {
       return "- $label:\n\n" . preg_replace('/^/m', '  ', $this->codeBlock($value)) . "\n";
     }
     $fence = $this->fence($value, 1);
@@ -151,6 +153,8 @@ class WatchdogMarkdownController extends ControllerBase {
    * Wraps text in a code block.
    */
   protected function codeBlock(string $text): string {
+    // A lone carriage return is a line break in Markdown too.
+    $text = str_replace(["\r\n", "\r"], "\n", $text);
     $fence = $this->fence($text, 3);
     return "$fence\n$text\n$fence";
   }
