@@ -29,7 +29,7 @@ trait UserTrait {
     if (!$account instanceof AccountInterface) {
       return FALSE;
     }
-    if ($account->id() === 1) {
+    if ((int) $account->id() === 1) {
       return TRUE;
     }
     $roles = $account->getRoles();

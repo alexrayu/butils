@@ -1,0 +1,16 @@
+<?php
+
+/**
+ * @file
+ * Test hooks for Backend Utils.
+ */
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_node_save().
+ */
+function butils_test_node_save(NodeInterface $node) {
+  $state = \Drupal::state();
+  $state->set('butils_test.saved', [...$state->get('butils_test.saved', []), $node->label()]);
+}

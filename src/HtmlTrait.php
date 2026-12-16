@@ -123,6 +123,7 @@ trait HtmlTrait {
     }
     $tags = (array) $tags;
     foreach ($tags as $tag) {
+      $tag = trim($tag);
       $html = preg_replace('/<' . $tag . '(\s+>|\s+.*>|>)/iU', '', $html);
       $html = str_replace('</' . $tag . '>', '', $html);
     }

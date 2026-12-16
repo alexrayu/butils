@@ -82,7 +82,7 @@ trait FieldTrait {
       $details['description'] = (string) $details['description'];
     }
     if (is_object($details['label'])) {
-      $details['description'] = (string) $details['label'];
+      $details['label'] = (string) $details['label'];
     }
 
     // Additions for entity reference.
@@ -176,7 +176,7 @@ trait FieldTrait {
     if (!empty($field_item)) {
       $definition = $field_item->getFieldDefinition();
       $field_build = $field_item->view($options['display']);
-      $field_build['#field_type'] = $definition->get('field_type');
+      $field_build['#field_type'] = $definition->getType();
       $field_build['#label_display'] = 'hidden';
     }
 
@@ -212,7 +212,7 @@ trait FieldTrait {
   public function renderField(EntityInterface $entity, $field_name, array $options = []) {
     $field_build = $this->viewField($entity, $field_name, $options);
 
-    switch ($field_build['#field_type']) {
+    switch ($field_build['#field_type'] ?? '') {
       case 'file':
       case 'image':
       case 'entity_reference':
@@ -331,12 +331,7 @@ trait FieldTrait {
    *   Returns amount of remaining referenced items.
    */
   public function fieldRemoveRerence(EntityInterface $parent, $field_name, $target_id) {
-    $pids = array_column($parent->{$field_name}->getValue(), 'target_id', 'target_id');
-    unset($pids[$parent->id()]);
-    $parent->{$field_name} = $pids;
-    $parent->save();
-
-    return count($pids);
+    return $this->fieldRemoveReferenceRevision($parent, $field_name, $target_id);
   }
 
   /**

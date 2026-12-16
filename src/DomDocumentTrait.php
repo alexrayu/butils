@@ -45,7 +45,7 @@ trait DomDocumentTrait {
    */
   public function domDelByClass(\DOMDocument $dom, $class) {
     $xpath = new \DOMXPath($dom);
-    foreach ($xpath->query('//*[contains(attribute::class, "' . $class . '")]') as $e) {
+    foreach ($xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " ' . $class . ' ")]') as $e) {
       $e->parentNode->removeChild($e);
     }
   }
@@ -60,7 +60,7 @@ trait DomDocumentTrait {
    */
   public function domDelById(\DOMDocument $dom, $id) {
     $xpath = new \DOMXPath($dom);
-    foreach ($xpath->query('//*[contains(attribute::id, "' . $id . '")]') as $e) {
+    foreach ($xpath->query('//*[@id="' . $id . '"]') as $e) {
       $e->parentNode->removeChild($e);
     }
   }
@@ -83,18 +83,8 @@ trait DomDocumentTrait {
     if (is_string($dom)) {
       $dom = $this->loadHtml($dom);
     }
-    [$tag, $attrs] = $this->parseQuerySelector($selector);
     $xpath = new \DOMXPath($dom);
-    $query = "//{$tag}";
-    if (!empty($attrs)) {
-      $conditions = [];
-      foreach ($attrs as $key => $values) {
-        $values = (array) $values;
-        $conditions = array_map(fn ($value) => "contains(concat(' ', normalize-space(@" . $key . "), ' '), ' $value ')", $values);
-      }
-      $query = '//' . $tag . '[' . implode(' and ', $conditions) . ']';
-    }
-    $elements = $xpath->query($query);
+    $elements = $xpath->query($this->selectorToXpath($selector));
     $values = $elements ? iterator_to_array($elements) : [];
     foreach ($values as $value) {
       $value->parentNode->removeChild($value);
@@ -215,18 +205,8 @@ trait DomDocumentTrait {
     if (is_string($dom)) {
       $dom = $this->loadHtml($dom);
     }
-    [$tag, $attrs] = $this->parseQuerySelector($selector);
     $xpath = new \DOMXPath($dom);
-    $query = "//{$tag}";
-    if (!empty($attrs)) {
-      $conditions = [];
-      foreach ($attrs as $key => $values) {
-        $values = (array) $values;
-        $conditions = array_map(fn ($value) => "contains(concat(' ', normalize-space(@" . $key . "), ' '), ' $value ')", $values);
-      }
-      $query = '//' . $tag . '[' . implode(' and ', $conditions) . ']';
-    }
-    $elements = $xpath->query($query);
+    $elements = $xpath->query($this->selectorToXpath($selector));
     $snippets = [];
     $values = $elements ? iterator_to_array($elements) : [];
     foreach ($values as $value) {
@@ -293,6 +273,28 @@ trait DomDocumentTrait {
     }
 
     return [$tag, $attributes];
+  }
+
+  /**
+   * Converts a css syntax selector to an XPath query.
+   *
+   * @param string $selector
+   *   Selector string.
+   *
+   * @return string
+   *   XPath query.
+   */
+  protected function selectorToXpath(string $selector): string {
+    [$tag, $attributes] = $this->parseQuerySelector($selector);
+    $query = '//' . $tag;
+    foreach ($attributes as $key => $values) {
+      foreach ((array) $values as $value) {
+        // An attribute without a value only has to exist.
+        $query .= $value === '' ? "[@$key]" : "[contains(concat(' ', normalize-space(@$key), ' '), ' $value ')]";
+      }
+    }
+
+    return $query;
   }
 
 }

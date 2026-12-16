@@ -44,7 +44,8 @@ trait EntityTrait {
   /**
    * Dereference: get value by path.
    *
-   * Path should be in the form of field_1.fild2.fid.
+   * Path should be in the form of field_1.fild2.fid. A path that ends with a
+   * reference returns the title or name of the referenced entity.
    *
    * @param string $path
    *   Mapped path.
@@ -55,7 +56,11 @@ trait EntityTrait {
    *   Field result.
    */
   public function deref($path, $entity) {
-    $path_parts = explode('.', $path);
+    if (!$entity) {
+      return '';
+    }
+    // An empty path is the end of a reference: the entity itself.
+    $path_parts = $path === '' ? [] : explode('.', $path);
     $entity_type = $entity->getEntityTypeId();
 
     // Drill through the entity mapping values.
@@ -170,6 +175,9 @@ trait EntityTrait {
       }
       elseif ($item->hasField('name')) {
         $item = $item->name->getString();
+      }
+      else {
+        $item = (string) $item->label();
       }
     }
 

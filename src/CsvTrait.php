@@ -37,7 +37,7 @@ trait CsvTrait {
 
     if ($handle = fopen($path, 'rb')) {
       // Get or calculate the header.
-      if (($fragment = fgetcsv($handle, 0, $delimiter)) !== FALSE) {
+      if (($fragment = fgetcsv($handle, 0, $delimiter, escape: '\\')) !== FALSE) {
         $header = $fragment;
         if (!empty($key_id)) {
           if (!in_array($key_id, $header)) {
@@ -55,7 +55,7 @@ trait CsvTrait {
         }
       }
 
-      while (($fragment = fgetcsv($handle, 0, $delimiter)) !== FALSE) {
+      while (($fragment = fgetcsv($handle, 0, $delimiter, escape: '\\')) !== FALSE) {
         if ($new_key) {
           array_unshift($fragment, $pos_id);
           $joined = array_combine($header, $fragment);
@@ -93,7 +93,7 @@ trait CsvTrait {
     $header = fgets($handle);
     fclose($handle);
     foreach ($delimiters as $delimiter => &$count) {
-      $count = count(str_getcsv($header, $delimiter));
+      $count = count(str_getcsv($header, $delimiter, escape: '\\'));
     }
 
     return array_search(max($delimiters), $delimiters);
@@ -122,7 +122,7 @@ trait CsvTrait {
       | FileSystemInterface::MODIFY_PERMISSIONS);
     if ($handle = fopen($path, 'wb')) {
       foreach ($data as $line) {
-        fputcsv($handle, $line);
+        fputcsv($handle, $line, escape: '\\');
       }
       fclose($handle);
 

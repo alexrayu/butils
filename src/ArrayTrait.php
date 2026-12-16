@@ -83,7 +83,7 @@ trait ArrayTrait {
    * Apply python-line array slicing syntax for a numeric keys array.
    *
    * Supported options:
-   * [:], [0:3], [0, 1, 2]
+   * [:], [0:3], [1:], [-2:], [0, 1, 2]
    *
    * @param array $data
    *   Source array.
@@ -98,32 +98,20 @@ trait ArrayTrait {
       return $data;
     }
     $data = array_values($data);
-    $max = count($data) - 1;
     $format = str_replace(['[', ']'], '', $format);
 
     // Colon notation.
     if (strpos($format, ':') !== FALSE) {
-      $parts = explode(':', $format);
-      if (empty($parts[0])) {
-        $parts[0] = array_key_first($data);
-      }
-      if (empty($parts[1])) {
-        $parts[1] = array_key_last($data);
-      }
-      $start = intval($parts[0]);
-      $end = intval($parts[1]);
-      if ($start < 0) {
-        $start = $max + $start;
-      }
-      if ($end < 0) {
-        $end = $max + $end;
-      }
-      $length = $end - $start;
-      if ($start < 0 || $end < 0 || $length <= 0) {
-        return [];
-      }
+      $count = count($data);
+      [$start, $end] = array_map('trim', explode(':', $format));
+      $start = (int) $start;
+      $end = $end === '' ? $count : (int) $end;
 
-      return array_slice($data, $start, $length, TRUE);
+      // Negative positions count from the end.
+      $start = $start < 0 ? max(0, $count + $start) : $start;
+      $end = $end < 0 ? $count + $end : $end;
+
+      return array_slice($data, $start, max(0, $end - $start), TRUE);
     }
 
     // Simple notation.

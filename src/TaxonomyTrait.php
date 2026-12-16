@@ -106,7 +106,7 @@ trait TaxonomyTrait {
     }
 
     // If final child exists, return it.
-    $word = [end($parts)];
+    $word = end($parts);
     if (!empty($word) && !empty($vid) && !empty($langcode)) {
       $res = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
         ->condition('vid', $vid)

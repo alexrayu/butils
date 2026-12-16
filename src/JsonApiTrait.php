@@ -17,7 +17,7 @@ trait JsonApiTrait {
    * @param string $url
    *   Jsonapi URL.
    * @param array $params
-   *   Request parameters.
+   *   Filter values keyed by filter name. The values are URL-encoded.
    * @param int $timeout
    *   Request timeout.
    *
@@ -27,7 +27,7 @@ trait JsonApiTrait {
   public function jsonApiQuery($url, array $params = [], $timeout = 5) {
     $query_items = [];
     foreach ($params as $name => $param) {
-      $query_items[] = "filter[$name]=$param";
+      $query_items[] = "filter[$name]=" . rawurlencode($param);
     }
     if (!empty($query_items)) {
       if (strpos($url, '?') === FALSE) {
@@ -121,7 +121,9 @@ trait JsonApiTrait {
       if ($entity instanceof SynchronizableInterface) {
         $entity->setSyncing(TRUE);
       }
-      $entity->changed->preserve = TRUE;
+      if ($entity->hasField('changed')) {
+        $entity->changed->preserve = TRUE;
+      }
       $entity->save();
     }
 

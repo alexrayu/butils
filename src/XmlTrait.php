@@ -73,8 +73,7 @@ trait XmlTrait {
     // If directly set as single, return.
     if (isset($value[$dest_key])) {
       $value[$dest_key] = is_string($value[$dest_key]) && $trim ? trim($value[$dest_key]) : $value[$dest_key];
-      $is_collection = $this->isCollection($value[$dest_key]);
-      if ($force_array && (!is_array($value[$dest_key]) || !$is_collection)) {
+      if ($force_array && (!is_array($value[$dest_key]) || !$this->isCollection($value[$dest_key]))) {
         return [$value[$dest_key]];
       }
       else {
@@ -86,8 +85,7 @@ trait XmlTrait {
     if (is_array($value)) {
       foreach ($value as $entry) {
         if (isset($entry[$dest_key])) {
-          $value[$dest_key] = is_string($entry[$dest_key]) && $trim ? trim($entry[$dest_key]) : $entry[$dest_key];
-          $results[] = $entry[$dest_key];
+          $results[] = is_string($entry[$dest_key]) && $trim ? trim($entry[$dest_key]) : $entry[$dest_key];
         }
       }
     }
@@ -133,15 +131,15 @@ trait XmlTrait {
       '&#213;',
       '&#210;',
       '&#211;',
-      '&#209;',
       '&#208;',
+      '&#209;',
       '&#201;',
       '&#145;',
       '&#146;',
       '&#147;',
       '&#148;',
-      '&#151;',
       '&#150;',
+      '&#151;',
       '&#133;',
       '&#194;',
       '&#10;',

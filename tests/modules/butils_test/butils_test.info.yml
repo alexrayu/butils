@@ -1,0 +1,7 @@
+name: Backend Utils Test
+type: module
+description: Records the node save hook.
+package: Testing
+core_version_requirement: ^11.3 || ^12
+dependencies:
+  - butils:butils

@@ -31,3 +31,7 @@ services:
     class: Drupal\butils\TwigExtension\ButilsTwigExtension
     tags:
       - { name: twig.extension }
+  butils.watchdog_download_link:
+    class: Drupal\butils\EventSubscriber\WatchdogDownloadLink
+    tags:
+      - { name: event_subscriber }

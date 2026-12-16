@@ -24,20 +24,13 @@ trait CurrentTrait {
    *   Current page entity.
    */
   public function currentEntity($type = '') {
-    $cache = \Drupal::cache('memory');
-    if ($cached = $cache->get('butils.page_entity')) {
-      return $cached->data;
-    }
     $current_entities = $this->currentEntities();
-    if (empty($current_entities)) {
-      return NULL;
-    }
-    $page_entity = !empty($type) ? ($current_entities[$type] ?? NULL) : reset($current_entities);
-    if ($page_entity) {
-      $cache->set('butils.page_entity', $page_entity);
+    if (!$type) {
+      return reset($current_entities) ?: NULL;
     }
 
-    return $page_entity;
+    // The node of a preview page has its own route parameter.
+    return $current_entities[$type] ?? ($type === 'node' ? $current_entities['node_preview'] ?? NULL : NULL);
   }
 
   /**
